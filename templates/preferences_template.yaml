@@ -1,0 +1,23 @@
+# mopedbrain wiki preferences
+# Tell the agent any UI/UX preference and it will update this file automatically.
+# Changes persist across all future sessions.
+
+presentation:
+  theme: minimal
+  font_body: "iA Writer Quattro"
+  font_heading: "Inter"
+
+formatting:
+  mermaid_diagrams: auto      # auto | always | never
+  max_paragraph_lines: 5
+  tl_dr_length: medium        # short (1 line) | medium (2-3 lines) | long (paragraph)
+  prefer_tables: true         # prefer tables over bullet lists when structure fits
+
+pages:
+  entity_style: standard      # standard | dense | minimal
+  show_open_questions: true
+  show_connections_section: true
+
+callouts:
+  contradiction_style: warning  # warning | inline | suppressed
+  show_confidence_badge: true
