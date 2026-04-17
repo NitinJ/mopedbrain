@@ -1,0 +1,50 @@
+/* mopedbrain wiki — custom Obsidian styles */
+
+/* Callout: summary — soft blue */
+.callout[data-callout="summary"] {
+  --callout-color: 59, 130, 246;
+  --callout-icon: lucide-book-open;
+}
+
+/* Callout: warning (contradiction) — amber */
+.callout[data-callout="warning"] {
+  --callout-color: 245, 158, 11;
+  --callout-icon: lucide-alert-triangle;
+}
+
+/* Callout: question — purple */
+.callout[data-callout="question"] {
+  --callout-color: 139, 92, 246;
+  --callout-icon: lucide-help-circle;
+}
+
+/* Callout: note (synthesis) — slate */
+.callout[data-callout="note"] {
+  --callout-color: 100, 116, 139;
+  --callout-icon: lucide-pencil;
+}
+
+/* Tables: clean, readable */
+.markdown-rendered table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95em;
+}
+
+.markdown-rendered table th {
+  background: var(--background-secondary);
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--background-modifier-border);
+}
+
+.markdown-rendered table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--background-modifier-border-hover);
+}
+
+/* Heading weights */
+h1 { font-weight: 700; }
+h2 { font-weight: 600; }
+h3 { font-weight: 500; }

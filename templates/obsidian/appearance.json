@@ -1,0 +1,10 @@
+{
+  "theme": "Minimal",
+  "cssTheme": "Minimal",
+  "enabledCssSnippets": ["mopedbrain"],
+  "interfaceFontFamily": "Inter",
+  "textFontFamily": "iA Writer Quattro",
+  "monospaceFontFamily": "JetBrains Mono",
+  "fontSize": 16,
+  "translucency": false
+}
