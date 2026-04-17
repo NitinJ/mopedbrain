@@ -1,6 +1,7 @@
 [project]
 name = "mopedbrain"
 version = "1.0.0"
+description = "Converts raw knowledge into a maintained, Obsidian-compatible wiki."
 requires-python = ">=3.11"
 dependencies = [
     "click>=8.0",
