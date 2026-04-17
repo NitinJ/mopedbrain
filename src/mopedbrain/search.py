@@ -39,8 +39,9 @@ def search(
     query_tokens = _tokenize(query)
     scores = bm25.get_scores(query_tokens)
     ranked = sorted(zip(scores, pages, corpus), key=lambda x: x[0], reverse=True)
+    query_set = set(query_tokens)
     return [
         SearchResult(path=path, score=round(float(score), 4), excerpt=_extract_excerpt(text, query_tokens))
         for score, path, text in ranked[:limit]
-        if score > 0
+        if query_set & set(_tokenize(text))
     ]
