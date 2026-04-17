@@ -1,0 +1,23 @@
+{
+  "name": "mopedbrain",
+  "version": "1.0.0",
+  "description": "Converts raw knowledge into a maintained, Obsidian-compatible wiki. Ingest sources, query your knowledge base, resolve contradictions, and keep everything current.",
+  "author": {
+    "name": "nitin"
+  },
+  "license": "MIT",
+  "keywords": ["wiki", "knowledge-base", "rag", "obsidian", "brain"],
+  "commands": [
+    { "name": "ingest", "description": "Ingest raw sources into the wiki" },
+    { "name": "query",  "description": "Query the wiki" },
+    { "name": "lint",   "description": "Health-check and repair the wiki" },
+    { "name": "init",   "description": "Initialize the wiki (one-time setup)" }
+  ],
+  "mcpServers": {
+    "mopedbrain": {
+      "command": "python3",
+      "args": ["-m", "mopedbrain.mcp_server"],
+      "cwd": "brain/brain_code/mopedbrain/src"
+    }
+  }
+}
