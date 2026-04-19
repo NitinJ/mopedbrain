@@ -27,9 +27,12 @@ def _extract_excerpt(text: str, query_tokens: list[str], length: int = 200) -> s
 
 def search(
     query: str,
-    pages_dir: Path = Path("brain/compiled/pages"),
+    pages_dir: Path | None = None,
     limit: int = 10,
 ) -> list[SearchResult]:
+    if pages_dir is None:
+        from mopedbrain.config import get_brain_dir
+        pages_dir = get_brain_dir() / "compiled" / "pages"
     pages = sorted(pages_dir.glob("*.md"))
     if not pages:
         return []

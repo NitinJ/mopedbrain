@@ -1,14 +1,32 @@
 [project]
 name = "mopedbrain"
 version = "1.0.0"
-description = "Converts raw knowledge into a maintained, Obsidian-compatible wiki."
+description = "Converts raw knowledge into a maintained, Obsidian-compatible wiki. Ingest sources, query your knowledge base, resolve contradictions, and keep everything current."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "nitin", email = "nitin.jaglan@gmail.com" }]
 requires-python = ">=3.11"
+keywords = ["wiki", "knowledge-base", "rag", "obsidian", "brain", "claude", "mcp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
 dependencies = [
     "click>=8.0",
     "rank-bm25>=0.2",
     "pyyaml>=6.0",
     "mcp>=1.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/nitinjaglan/mopedbrain"
+Repository = "https://github.com/nitinjaglan/mopedbrain"
+Issues = "https://github.com/nitinjaglan/mopedbrain/issues"
 
 [project.scripts]
 mopedbrain = "mopedbrain.cli:cli"
@@ -19,6 +37,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mopedbrain"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/mopedbrain/templates" = "mopedbrain/templates"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

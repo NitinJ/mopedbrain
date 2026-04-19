@@ -8,6 +8,12 @@ allowed-tools: Read, Write, Edit, Glob, Grep, WebSearch, Bash
 
 Run a full health check on the wiki at `brain/compiled/`.
 
+> **Brain directory:** All paths below use your configured brain dir. Get it with:
+> ```bash
+> BRAIN_DIR=$(mopedbrain config get brain_dir)
+> ```
+> Replace `brain/` in all paths below with `$BRAIN_DIR/`.
+
 Operate autonomously. Consult the user only for merge decisions and preference-shaped choices.
 
 ## Checklist
@@ -15,26 +21,26 @@ Operate autonomously. Consult the user only for merge decisions and preference-s
 Work through each item below in order. Fix what you can autonomously. File what you can't.
 
 ### 1. Contradiction Scan
-Read all pages in `brain/compiled/pages/`. Look for pages making claims that conflict with other pages (without a `[!warning]` callout already present).
+Read all pages in `$BRAIN_DIR/compiled/pages/`. Look for pages making claims that conflict with other pages (without a `[!warning]` callout already present).
 
 For each new contradiction found:
 - Add `[!warning]` callout to both pages at the conflicting claim.
-- Append entry to `brain/compiled/conflicts.md` with Status: PENDING-USER.
+- Append entry to `$BRAIN_DIR/compiled/conflicts.md` with Status: PENDING-USER.
 - Attempt resolution via WebSearch. If resolved confidently, update both pages and mark RESOLVED.
 
 ### 2. Retry Pending Conflicts
-Read `brain/compiled/conflicts.md`. For each PENDING-USER entry:
+Read `$BRAIN_DIR/compiled/conflicts.md`. For each PENDING-USER entry:
 - Search again with WebSearch and `search` MCP tool.
 - If resolvable: update the wiki pages, mark RESOLVED, note resolution method.
 - If still unresolvable: leave as PENDING-USER (will be surfaced to user at end).
 
 ### 3. Orphan Pages
-Find all pages in `brain/compiled/pages/` with no inbound `[[wikilinks]]` from other pages.
+Find all pages in `$BRAIN_DIR/compiled/pages/` with no inbound `[[wikilinks]]` from other pages.
 
 For each orphan:
 - Search other pages for mentions of this page's topic (use `search` MCP tool).
 - Where semantically appropriate, add `[[page-slug]]` links in those pages.
-- If no natural connections exist, add the page to an "## Uncategorized" section in `index.md` with a note.
+- If no natural connections exist, add the page to an "## Uncategorized" section in `$BRAIN_DIR/compiled/index.md` with a note.
 
 ### 4. Stale Claims
 Look for pages with `updated:` dates more than 90 days ago that cover rapidly-changing topics (technology, markets, current events, medicine).
@@ -45,12 +51,12 @@ For each stale page:
 - If current: refresh `updated:` date only.
 
 ### 5. Missing Concept Pages
-Scan all pages for `[[wikilinks]]` pointing to pages that don't exist in `brain/compiled/pages/`.
+Scan all pages for `[[wikilinks]]` pointing to pages that don't exist in `$BRAIN_DIR/compiled/pages/`.
 
 For each missing page:
-- Create a stub at `brain/compiled/pages/<slug>.md` with the Entity/Concept template.
+- Create a stub at `$BRAIN_DIR/compiled/pages/<slug>.md` with the Entity/Concept template.
 - Fill in what can be inferred from context. Mark `confidence: low`.
-- Add to `index.md`.
+- Add to `$BRAIN_DIR/compiled/index.md`.
 
 ### 6. Missing Cross-References
 Look for pages that discuss the same entity/concept but don't link to each other.
@@ -70,7 +76,7 @@ Based on the current wiki structure, identify 2–3 topics that would meaningful
 
 ## Output
 
-Append a lint summary to `brain/compiled/log.md`:
+Append a lint summary to `$BRAIN_DIR/compiled/log.md`:
 ```
 ## [YYYY-MM-DD] lint | full pass | <N> contradictions found, <M> resolved, <K> orphans fixed, <J> stubs created, <pending-user count> awaiting user
 ```

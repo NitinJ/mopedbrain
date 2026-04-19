@@ -8,58 +8,75 @@ allowed-tools: Bash, Read, Write, Edit, Glob
 
 One-time setup for the mopedbrain wiki. Safe to re-run — won't overwrite existing files.
 
+## Step 0 — Configure Brain Directory
+
+Ask the user: **"Where should your brain wiki be stored? [default: ~/brain]"**
+
+If the user gives a custom path, run:
+```bash
+mopedbrain config set-brain-dir <their-path>
+```
+
+If they accept the default, skip this step — `~/brain` is the default.
+
+Then set a shell variable for use in subsequent steps:
+```bash
+BRAIN_DIR=$(mopedbrain config get brain_dir)
+echo "Brain directory: $BRAIN_DIR"
+```
+
 ## Step 1 — Create Directory Structure
 
 ```bash
-mkdir -p brain/raw
-mkdir -p brain/compiled/pages
-mkdir -p brain/compiled/assets
-mkdir -p brain/.mopedbrain
-mkdir -p brain/.obsidian/snippets
+mkdir -p $BRAIN_DIR/raw
+mkdir -p $BRAIN_DIR/compiled/pages
+mkdir -p $BRAIN_DIR/compiled/assets
+mkdir -p $BRAIN_DIR/.mopedbrain
+mkdir -p $BRAIN_DIR/.obsidian/snippets
 ```
 
 ## Step 2 — Generate Wiki Schema
 
-Check if `brain/compiled/CLAUDE.md` exists. If not:
+Check if `$BRAIN_DIR/compiled/CLAUDE.md` exists. If not:
 
-Copy `brain/brain_code/mopedbrain/templates/WIKI_CLAUDE.md` to `brain/compiled/CLAUDE.md`.
+Copy `$(mopedbrain templates-dir)/WIKI_CLAUDE.md` to `$BRAIN_DIR/compiled/CLAUDE.md`.
 
 ```bash
-cp brain/brain_code/mopedbrain/templates/WIKI_CLAUDE.md brain/compiled/CLAUDE.md
+cp $(mopedbrain templates-dir)/WIKI_CLAUDE.md $BRAIN_DIR/compiled/CLAUDE.md
 ```
 
 ## Step 3 — Initialize Wiki Files
 
 For each file, create only if it does not already exist:
 
-- `brain/compiled/index.md` — copy from `templates/index_template.md`
-- `brain/compiled/log.md` — copy from `templates/log_template.md`
-- `brain/compiled/conflicts.md` — copy from `templates/conflicts_template.md`
+- `$BRAIN_DIR/compiled/index.md` — copy from `templates/index_template.md`
+- `$BRAIN_DIR/compiled/log.md` — copy from `templates/log_template.md`
+- `$BRAIN_DIR/compiled/conflicts.md` — copy from `templates/conflicts_template.md`
 
 ```bash
-[ -f brain/compiled/index.md ] || cp brain/brain_code/mopedbrain/templates/index_template.md brain/compiled/index.md
-[ -f brain/compiled/log.md ] || cp brain/brain_code/mopedbrain/templates/log_template.md brain/compiled/log.md
-[ -f brain/compiled/conflicts.md ] || cp brain/brain_code/mopedbrain/templates/conflicts_template.md brain/compiled/conflicts.md
+[ -f $BRAIN_DIR/compiled/index.md ] || cp $(mopedbrain templates-dir)/index_template.md $BRAIN_DIR/compiled/index.md
+[ -f $BRAIN_DIR/compiled/log.md ] || cp $(mopedbrain templates-dir)/log_template.md $BRAIN_DIR/compiled/log.md
+[ -f $BRAIN_DIR/compiled/conflicts.md ] || cp $(mopedbrain templates-dir)/conflicts_template.md $BRAIN_DIR/compiled/conflicts.md
 ```
 
 ## Step 4 — Write Default Preferences
 
-If `brain/wiki-preferences.yaml` does not exist:
+If `$BRAIN_DIR/wiki-preferences.yaml` does not exist:
 
 ```bash
-[ -f brain/wiki-preferences.yaml ] || cp brain/brain_code/mopedbrain/templates/preferences_template.yaml brain/wiki-preferences.yaml
+[ -f $BRAIN_DIR/wiki-preferences.yaml ] || cp $(mopedbrain templates-dir)/preferences_template.yaml $BRAIN_DIR/wiki-preferences.yaml
 ```
 
 ## Step 5 — Scaffold Obsidian Config
 
-If `brain/.obsidian/appearance.json` does not exist:
+If `$BRAIN_DIR/.obsidian/appearance.json` does not exist:
 
 ```bash
-[ -f brain/.obsidian/appearance.json ] || cp brain/brain_code/mopedbrain/templates/obsidian/appearance.json brain/.obsidian/appearance.json
-[ -f brain/.obsidian/snippets/mopedbrain.css ] || cp brain/brain_code/mopedbrain/templates/obsidian/mopedbrain.css brain/.obsidian/snippets/mopedbrain.css
+[ -f $BRAIN_DIR/.obsidian/appearance.json ] || cp $(mopedbrain templates-dir)/obsidian/appearance.json $BRAIN_DIR/.obsidian/appearance.json
+[ -f $BRAIN_DIR/.obsidian/snippets/mopedbrain.css ] || cp $(mopedbrain templates-dir)/obsidian/mopedbrain.css $BRAIN_DIR/.obsidian/snippets/mopedbrain.css
 ```
 
-Tell the user: **Open `brain/` as your Obsidian vault (File → Open Folder). Install the Minimal theme and enable the Minimal Theme Settings, Style Settings, and Dataview community plugins. Enable the `mopedbrain` CSS snippet in Settings → Appearance → CSS snippets.**
+Tell the user: **Open `$BRAIN_DIR/` as your Obsidian vault (File → Open Folder). Install the Minimal theme and enable the Minimal Theme Settings, Style Settings, and Dataview community plugins. Enable the `mopedbrain` CSS snippet in Settings → Appearance → CSS snippets.**
 
 ## Step 6 — Set Up Scheduled Batch Ingest
 
@@ -84,7 +101,7 @@ For skip: do nothing and note: "Batch ingest not scheduled. Run `mopedbrain inge
 ## Step 7 — Report Existing Raw Files
 
 ```bash
-find brain/raw -type f | wc -l
+find $BRAIN_DIR/raw -type f | wc -l
 ```
 
 Report the count. If > 0: ask **"Found N file(s) in brain/raw/. Ingest them now or later?"**

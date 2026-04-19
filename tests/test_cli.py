@@ -3,6 +3,7 @@ from pathlib import Path
 from click.testing import CliRunner
 from unittest.mock import patch
 
+
 @pytest.fixture
 def brain(tmp_path):
     raw = tmp_path / "raw"
@@ -16,39 +17,52 @@ def brain(tmp_path):
     conflicts.write_text("## conflict\nPENDING-USER\n")
     return tmp_path
 
+
+def _patch_brain(brain):
+    """Patch get_brain_dir in all modules that imported it."""
+    return (
+        patch("mopedbrain.cli.get_brain_dir", return_value=brain),
+        patch("mopedbrain.manifest.get_brain_dir", return_value=brain),
+        patch("mopedbrain.config.get_brain_dir", return_value=brain),
+    )
+
+
 def test_status_shows_pending_count(brain):
     from mopedbrain.cli import cli
     runner = CliRunner()
-    with patch("mopedbrain.cli.BRAIN_ROOT", brain), \
-         patch("mopedbrain.manifest.MANIFEST_DIR", brain / ".mopedbrain"):
+    p1, p2, p3 = _patch_brain(brain)
+    with p1, p2, p3:
         result = runner.invoke(cli, ["status"])
     assert result.exit_code == 0
     assert "Pending files:" in result.output
     assert "1" in result.output
 
+
 def test_search_returns_results(brain):
     from mopedbrain.cli import cli
     runner = CliRunner()
-    with patch("mopedbrain.cli.BRAIN_ROOT", brain):
+    p1, p2, p3 = _patch_brain(brain)
+    with p1, p2, p3:
         result = runner.invoke(cli, ["search", "carnivores"])
     assert result.exit_code == 0
     assert "domestic-cats" in result.output
 
+
 def test_config_set_updates_preferences(brain):
     from mopedbrain.cli import cli
     runner = CliRunner()
-    prefs_path = brain / "wiki-preferences.yaml"
-    with patch("mopedbrain.cli.BRAIN_ROOT", brain), \
-         patch("mopedbrain.config.PREFS_PATH", prefs_path):
+    p1, p2, p3 = _patch_brain(brain)
+    with p1, p2, p3:
         result = runner.invoke(cli, ["config", "set", "formatting.tl_dr_length", "short"])
     assert result.exit_code == 0
     assert "short" in result.output
 
+
 def test_ingest_pending_flag_lists_files(brain):
     from mopedbrain.cli import cli
     runner = CliRunner()
-    with patch("mopedbrain.cli.BRAIN_ROOT", brain), \
-         patch("mopedbrain.manifest.MANIFEST_DIR", brain / ".mopedbrain"):
+    p1, p2, p3 = _patch_brain(brain)
+    with p1, p2, p3:
         result = runner.invoke(cli, ["ingest", "--pending"])
     assert result.exit_code == 0
     assert "article.md" in result.output

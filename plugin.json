@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Converts raw knowledge into a maintained, Obsidian-compatible wiki. Ingest sources, query your knowledge base, resolve contradictions, and keep everything current.",
   "author": {
-    "name": "nitin"
+    "name": "nitin",
+    "email": "nitin.jaglan@gmail.com",
+    "url": "https://github.com/nitinjaglan/mopedbrain"
   },
   "license": "MIT",
   "keywords": ["wiki", "knowledge-base", "rag", "obsidian", "brain"],
@@ -16,8 +18,7 @@
   "mcpServers": {
     "mopedbrain": {
       "command": "python3",
-      "args": ["-m", "mopedbrain.mcp_server"],
-      "cwd": "brain/brain_code/mopedbrain/src"
+      "args": ["-m", "mopedbrain.mcp_server"]
     }
   }
 }

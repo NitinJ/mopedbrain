@@ -1,24 +1,24 @@
 import shutil
+from importlib.resources import files
 from pathlib import Path
 import click
-from mopedbrain.config import set_preference
-from mopedbrain.manifest import get_pending
-from mopedbrain.search import search as bm25_search
-
-BRAIN_ROOT = Path("brain")
+from mopedbrain.config import get_brain_dir, set_brain_dir, set_preference, get_preference
 
 
 def _raw_dir() -> Path:
-    return BRAIN_ROOT / "raw"
+    return get_brain_dir() / "raw"
 
 def _compiled_dir() -> Path:
-    return BRAIN_ROOT / "compiled"
+    return get_brain_dir() / "compiled"
 
 def _pages_dir() -> Path:
     return _compiled_dir() / "pages"
 
 def _conflicts_path() -> Path:
     return _compiled_dir() / "conflicts.md"
+
+def _get_templates_dir() -> Path:
+    return Path(str(files("mopedbrain").joinpath("templates")))
 
 
 @click.group()
@@ -28,12 +28,15 @@ def cli():
 
 @cli.command()
 def status():
-    """Show pending files, wiki page count, and unresolved conflicts."""
+    """Show brain dir, pending files, wiki page count, and unresolved conflicts."""
+    from mopedbrain.manifest import get_pending
+    brain_dir = get_brain_dir()
     pending = get_pending(_raw_dir())
     pages = list(_pages_dir().glob("*.md")) if _pages_dir().exists() else []
     unresolved = 0
     if _conflicts_path().exists():
         unresolved = _conflicts_path().read_text().count("PENDING-USER")
+    click.echo(f"Brain directory:      {brain_dir}")
     click.echo(f"Pending files:        {len(pending)}")
     click.echo(f"Wiki pages:           {len(pages)}")
     click.echo(f"Unresolved conflicts: {unresolved}")
@@ -50,9 +53,10 @@ def status():
 @click.option("--topic", default="")
 def ingest(path: str | None, batch: bool, show_pending: bool, topic: str) -> None:
     """Ingest a source file or list pending files."""
+    from mopedbrain.manifest import get_pending
     if show_pending:
-        files = get_pending(_raw_dir())
-        for f in files:
+        files_list = get_pending(_raw_dir())
+        for f in files_list:
             click.echo(str(f))
         return
     if path:
@@ -72,11 +76,11 @@ def ingest(path: str | None, batch: bool, show_pending: bool, topic: str) -> Non
         click.echo("Run /mopedbrain:ingest in Claude to process interactively.")
         return
     if batch:
-        files = get_pending(_raw_dir())
+        files_list = get_pending(_raw_dir())
         if topic:
-            files = [f for f in files if topic in str(f)]
-        click.echo(f"Batch ingest: {len(files)} pending file(s)")
-        for f in files:
+            files_list = [f for f in files_list if topic in str(f)]
+        click.echo(f"Batch ingest: {len(files_list)} pending file(s)")
+        for f in files_list:
             click.echo(f"  {f}")
         click.echo("Claude will process these in batch mode (no interactive prompts).")
         return
@@ -88,6 +92,7 @@ def ingest(path: str | None, batch: bool, show_pending: bool, topic: str) -> Non
 @click.option("--limit", default=10, show_default=True)
 def search(query: str, limit: int) -> None:
     """BM25 search over wiki pages."""
+    from mopedbrain.search import search as bm25_search
     results = bm25_search(query, pages_dir=_pages_dir(), limit=limit)
     if not results:
         click.echo("No results.")
@@ -124,15 +129,40 @@ def conflicts(status_filter: str) -> None:
         click.echo("---")
 
 
+@cli.command("templates-dir")
+def templates_dir() -> None:
+    """Print path to bundled templates directory."""
+    click.echo(str(_get_templates_dir()))
+
+
 @cli.group()
 def config() -> None:
-    """Manage wiki preferences."""
+    """Manage mopedbrain configuration."""
 
 
 @config.command("set")
 @click.argument("key")
 @click.argument("value")
 def config_set(key: str, value: str) -> None:
-    """Set a dotted preference key."""
+    """Set a dotted wiki preference key."""
     set_preference(key, value)
     click.echo(f"Set {key} = {value}")
+
+
+@config.command("get")
+@click.argument("key")
+def config_get(key: str) -> None:
+    """Get a configuration value. Use 'brain_dir' for the brain directory."""
+    if key == "brain_dir":
+        click.echo(str(get_brain_dir()))
+    else:
+        val = get_preference(key)
+        click.echo(str(val) if val is not None else "")
+
+
+@config.command("set-brain-dir")
+@click.argument("path")
+def config_set_brain_dir(path: str) -> None:
+    """Set the brain base directory (stored in ~/.config/mopedbrain/config.yaml)."""
+    set_brain_dir(path)
+    click.echo(f"Brain directory set to: {Path(path).expanduser().resolve()}")

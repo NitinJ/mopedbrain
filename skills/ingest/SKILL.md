@@ -8,6 +8,12 @@ allowed-tools: Bash, Read, Write, Edit, Glob, Grep, WebSearch
 
 Ingest one or more raw sources into the wiki at `brain/compiled/`.
 
+> **Brain directory:** All paths below use your configured brain dir. Get it with:
+> ```bash
+> BRAIN_DIR=$(mopedbrain config get brain_dir)
+> ```
+> Replace `brain/` in all paths below with `$BRAIN_DIR/`.
+
 ## Mode Detection
 
 **Interactive mode**: User invoked this skill directly (via `/mopedbrain:ingest` or conversation).
@@ -18,10 +24,10 @@ In batch mode: skip Steps 4 (interactive overview) and all user prompts. Process
 ## Step 1 — Identify Source(s)
 
 **If a file or directory path was provided:**
-- Check if it's already inside `brain/raw/`. If yes, use it directly.
-- If outside `brain/raw/`: copy it there.
-  - Directory → `cp -r <src> brain/raw/<dirname>`
-  - File → `cp <src> brain/raw/`
+- Check if it's already inside `$BRAIN_DIR/raw/`. If yes, use it directly.
+- If outside `$BRAIN_DIR/raw/`: copy it there.
+  - Directory → `cp -r <src> $BRAIN_DIR/raw/<dirname>`
+  - File → `cp <src> $BRAIN_DIR/raw/`
 - Confirm the destination path and proceed.
 
 **If no path was provided:**
@@ -31,8 +37,8 @@ In batch mode: skip Steps 4 (interactive overview) and all user prompts. Process
 
 ## Step 2 — Infer Topic Context
 
-- If the file lives in `brain/raw/<topic>/`: use `<topic>` as the domain context for this ingest.
-- If the file lives directly in `brain/raw/`: read the first 200 lines and infer the overarching topic from the content (e.g. "machine learning", "personal finance", "travel"). State your inference before proceeding.
+- If the file lives in `$BRAIN_DIR/raw/<topic>/`: use `<topic>` as the domain context for this ingest.
+- If the file lives directly in `$BRAIN_DIR/raw/`: read the first 200 lines and infer the overarching topic from the content (e.g. "machine learning", "personal finance", "travel"). State your inference before proceeding.
 
 ## Step 3 — Read Full Source
 
@@ -67,7 +73,7 @@ Wait for one round of input. Then proceed regardless of response.
 
 For each key entity and main concept identified in Step 3:
 1. Call the `search` MCP tool with the entity/concept name.
-2. Also read `brain/compiled/index.md` for a broad first-pass.
+2. Also read `$BRAIN_DIR/compiled/index.md` for a broad first-pass.
 3. Build a list of related existing pages.
 
 ## Step 6 — Update Existing Pages
@@ -90,7 +96,7 @@ For each related existing page, read it fully, then classify the relationship:
    > [!warning]
    > Conflict: [[existing-source-slug]] states X, but [[new-source-slug]] states Y. See conflicts.md.
    ```
-2. Append an entry to `brain/compiled/conflicts.md`:
+2. Append an entry to `$BRAIN_DIR/compiled/conflicts.md`:
    ```
    ## [YYYY-MM-DD] <existing-source> vs <new-source>
    - Claim A (existing-source): [exact claim]
@@ -103,16 +109,16 @@ For each related existing page, read it fully, then classify the relationship:
 ## Step 7 — Create New Pages
 
 For each entity or concept with no existing wiki page:
-1. Read `brain/compiled/CLAUDE.md` to confirm the page template to use.
-2. Read `brain/wiki-preferences.yaml` via `get_preferences` MCP tool.
-3. Create `brain/compiled/pages/<slug>.md` using the Entity/Concept template.
-4. For the source itself, always create a Source Summary page: `brain/compiled/pages/<source-slug>.md`.
+1. Read `$BRAIN_DIR/compiled/CLAUDE.md` to confirm the page template to use.
+2. Read `$BRAIN_DIR/wiki-preferences.yaml` via `get_preferences` MCP tool.
+3. Create `$BRAIN_DIR/compiled/pages/<slug>.md` using the Entity/Concept template.
+4. For the source itself, always create a Source Summary page: `$BRAIN_DIR/compiled/pages/<source-slug>.md`.
 
 Page slug rules: lowercase, hyphens only, no special chars. E.g. `domestic-cats`, `sleep-study-2024`.
 
 ## Step 8 — Update index.md
 
-Edit `brain/compiled/index.md`:
+Edit `$BRAIN_DIR/compiled/index.md`:
 - Add entries for all new pages under the correct section.
 - Update the one-line summary for any page that was significantly modified.
 
@@ -120,7 +126,7 @@ Format: `- [[page-slug]] — one-line summary | tags: tag1, tag2 | sources: N`
 
 ## Step 9 — Append to log.md
 
-Append one entry to `brain/compiled/log.md`:
+Append one entry to `$BRAIN_DIR/compiled/log.md`:
 ```
 ## [YYYY-MM-DD] ingest | <topic>/<filename> | N pages created, M pages updated
 ```

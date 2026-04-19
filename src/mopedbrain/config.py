@@ -2,7 +2,37 @@ from pathlib import Path
 from typing import Any
 import yaml
 
-PREFS_PATH = Path("brain/wiki-preferences.yaml")
+_GLOBAL_CONFIG_PATH = Path.home() / ".config" / "mopedbrain" / "config.yaml"
+
+
+def get_brain_dir() -> Path:
+    cfg = _load_global_config()
+    raw = cfg.get("brain_dir", "~/brain")
+    return Path(raw).expanduser().resolve()
+
+
+def set_brain_dir(path: str) -> None:
+    cfg = _load_global_config()
+    cfg["brain_dir"] = str(Path(path).expanduser())
+    _save_global_config(cfg)
+
+
+def _load_global_config() -> dict:
+    if not _GLOBAL_CONFIG_PATH.exists():
+        return {}
+    return yaml.safe_load(_GLOBAL_CONFIG_PATH.read_text()) or {}
+
+
+def _save_global_config(cfg: dict) -> None:
+    _GLOBAL_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _GLOBAL_CONFIG_PATH.write_text(
+        yaml.dump(cfg, default_flow_style=False, allow_unicode=True)
+    )
+
+
+def _prefs_path() -> Path:
+    return get_brain_dir() / "wiki-preferences.yaml"
+
 
 DEFAULT_PREFERENCES = {
     "presentation": {
@@ -29,13 +59,14 @@ DEFAULT_PREFERENCES = {
 
 
 def load_preferences() -> dict:
-    if not PREFS_PATH.exists():
+    p = _prefs_path()
+    if not p.exists():
         return {}
-    return yaml.safe_load(PREFS_PATH.read_text()) or {}
+    return yaml.safe_load(p.read_text()) or {}
 
 
 def save_preferences(prefs: dict) -> None:
-    PREFS_PATH.write_text(
+    _prefs_path().write_text(
         yaml.dump(prefs, default_flow_style=False, allow_unicode=True)
     )
 

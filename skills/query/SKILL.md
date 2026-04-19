@@ -8,9 +8,15 @@ allowed-tools: Read, Glob, Write, Edit, WebSearch
 
 Answer questions using the wiki at `brain/compiled/`.
 
+> **Brain directory:** All paths below use your configured brain dir. Get it with:
+> ```bash
+> BRAIN_DIR=$(mopedbrain config get brain_dir)
+> ```
+> Replace `brain/` in all paths below with `$BRAIN_DIR/`.
+
 ## Step 1 — Read Index
 
-Read `brain/compiled/index.md` in full. Identify all pages that might be relevant to the query.
+Read `$BRAIN_DIR/compiled/index.md` in full. Identify all pages that might be relevant to the query.
 
 ## Step 2 — Search for Precision
 
@@ -20,7 +26,7 @@ Build a final list of pages to read.
 
 ## Step 3 — Read Relevant Pages
 
-Read each relevant page in `brain/compiled/pages/` fully.
+Read each relevant page in `$BRAIN_DIR/compiled/pages/` fully.
 
 ## Step 4 — Synthesize Answer
 
@@ -34,9 +40,9 @@ Write the answer with `[[page-slug]]` citations inline for every claim. Be expli
 Assess: is this answer a synthesis across multiple sources that would be valuable to preserve?
 
 If yes:
-1. Write a Synthesis page to `brain/compiled/pages/<synthesis-slug>.md` using the Synthesis template from `brain/compiled/CLAUDE.md`.
-2. Add an entry to `brain/compiled/index.md` under "## Synthesis Pages".
-3. Append to `brain/compiled/log.md`:
+1. Write a Synthesis page to `$BRAIN_DIR/compiled/pages/<synthesis-slug>.md` using the Synthesis template from `$BRAIN_DIR/compiled/CLAUDE.md`.
+2. Add an entry to `$BRAIN_DIR/compiled/index.md` under "## Synthesis Pages".
+3. Append to `$BRAIN_DIR/compiled/log.md`:
    ```
    ## [YYYY-MM-DD] query | "<question>" | filed as synthesis: <slug>
    ```
